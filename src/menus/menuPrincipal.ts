@@ -3,11 +3,13 @@ import { AutorController } from "../controllers/AutorController";
 import { LivroController } from "../controllers/LivroController";
 import { ClienteController } from "../controllers/ClienteController";
 import { EmprestimoController } from "../controllers/EmprestimoController";
+import { RelatorioController } from "../controllers/RelatorioController";
 
 const autorController = new AutorController();
 const livroController = new LivroController();
 const clienteController = new ClienteController();
 const emprestimoController = new EmprestimoController();
+const relatorioController = new RelatorioController();
 
 async function menuAutores(): Promise<void> {
     let voltar = false;
@@ -157,6 +159,45 @@ async function menuEmprestimos(): Promise<void> {
     }
 }
 
+async function menuRelatorios(): Promise<void> {
+    let voltar = false;
+
+    while (!voltar) {
+        console.log("\n--- MENU RELATÓRIOS ---");
+        console.log("1 - Livros disponíveis");
+        console.log("2 - Livros emprestados");
+        console.log("3 - Livros cadastrados por autor");
+        console.log("4 - Quantidade de empréstimos por livro");
+        console.log("5 - Clientes com empréstimos ativos");
+        console.log("0 - Voltar ao menu principal");
+
+        const opcao = readlineSync.question("Escolha uma opção: ");
+
+        switch (opcao) {
+            case "1":
+                await relatorioController.exibirLivrosDisponiveis();
+                break;
+            case "2":
+                await relatorioController.exibirLivrosEmprestados();
+                break;
+            case "3":
+                await relatorioController.exibirLivrosPorAutor();
+                break;
+            case "4":
+                await relatorioController.exibirEmprestimosPorLivro();
+                break;
+            case "5":
+                await relatorioController.exibirClientesComEmprestimosAtivos();
+                break;
+            case "0":
+                voltar = true;
+                break;
+            default:
+                console.log("Opção inválida. Tente novamente.");
+        }
+    }
+}
+
 export async function iniciarMenuPrincipal(): Promise<void> {
     let encerrar = false;
 
@@ -166,7 +207,7 @@ export async function iniciarMenuPrincipal(): Promise<void> {
         console.log("2 - Livros");
         console.log("3 - Clientes");
         console.log("4 - Empréstimos");
-        console.log("5 - Relatórios       (em construção)");
+        console.log("5 - Relatórios");
         console.log("0 - Encerrar aplicação");
 
         const opcao = readlineSync.question("Escolha uma opção: ");
@@ -185,7 +226,7 @@ export async function iniciarMenuPrincipal(): Promise<void> {
                 await menuEmprestimos();
                 break;
             case "5":
-                console.log("Módulo ainda não implementado.");
+                await menuRelatorios();
                 break;
             case "0":
                 encerrar = true;
