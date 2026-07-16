@@ -1,9 +1,11 @@
 import readlineSync from "readline-sync";
 import { AutorController } from "../controllers/AutorController";
 import { LivroController } from "../controllers/LivroController";
+import { ClienteController } from "../controllers/ClienteController";
 
 const autorController = new AutorController();
 const livroController = new LivroController();
+const clienteController = new ClienteController();
 
 async function menuAutores(): Promise<void> {
     let voltar = false;
@@ -83,6 +85,45 @@ async function menuLivros(): Promise<void> {
     }
 }
 
+async function menuClientes(): Promise<void> {
+    let voltar = false;
+
+    while (!voltar) {
+        console.log("\n--- MENU CLIENTES ---");
+        console.log("1 - Cadastrar cliente");
+        console.log("2 - Listar clientes");
+        console.log("3 - Buscar cliente por ID");
+        console.log("4 - Atualizar cliente");
+        console.log("5 - Remover cliente");
+        console.log("0 - Voltar ao menu principal");
+
+        const opcao = readlineSync.question("Escolha uma opção: ");
+
+        switch (opcao) {
+            case "1":
+                await clienteController.cadastrar();
+                break;
+            case "2":
+                await clienteController.listar();
+                break;
+            case "3":
+                await clienteController.buscarPorId();
+                break;
+            case "4":
+                await clienteController.atualizar();
+                break;
+            case "5":
+                await clienteController.remover();
+                break;
+            case "0":
+                voltar = true;
+                break;
+            default:
+                console.log("Opção inválida. Tente novamente.");
+        }
+    }
+}
+
 export async function iniciarMenuPrincipal(): Promise<void> {
     let encerrar = false;
 
@@ -90,7 +131,7 @@ export async function iniciarMenuPrincipal(): Promise<void> {
         console.log("\n===== BOOKSTORE MANAGER CLI =====");
         console.log("1 - Autores");
         console.log("2 - Livros");
-        console.log("3 - Clientes         (em construção)");
+        console.log("3 - Clientes");
         console.log("4 - Empréstimos      (em construção)");
         console.log("5 - Relatórios       (em construção)");
         console.log("0 - Encerrar aplicação");
@@ -105,6 +146,8 @@ export async function iniciarMenuPrincipal(): Promise<void> {
                 await menuLivros();
                 break;
             case "3":
+                await menuClientes();
+                break;
             case "4":
             case "5":
                 console.log("Módulo ainda não implementado.");
