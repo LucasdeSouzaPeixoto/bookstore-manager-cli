@@ -71,4 +71,26 @@ export class LivroService {
             throw new Error(`Não foi possível remover o livro com id ${id}.`);
         }
     }
+
+    // Usado pelo EmprestimoService ao registrar um empréstimo.
+    // Verifica existência do livro (via buscarPorId) e disponibilidade antes de baixar o estoque.
+    async decrementarDisponibilidade(id: number): Promise<void> {
+        const livro = await this.buscarPorId(id);
+
+        if (livro.quantidadeDisponivel <= 0) {
+            throw new Error(`O livro "${livro.titulo}" não possui exemplares disponíveis no momento.`);
+        }
+
+        await this.livroRepository.atualizarQuantidadeDisponivel(id, livro.quantidadeDisponivel - 1);
+    }
+
+    // Usado pelo EmprestimoService ao registrar uma devolução.
+    async incrementarDisponibilidade(id: number): Promise<void> {
+        const livro = await this.buscarPorId(id);
+
+        // Math.min evita que a disponível ultrapasse a quantidade total do livro.
+        const novaQuantidade = Math.min(livro.quantidadeTotal, livro.quantidadeDisponivel + 1);
+
+        await this.livroRepository.atualizarQuantidadeDisponivel(id, novaQuantidade);
+    }
 }
